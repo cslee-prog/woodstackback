@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>Wood Stack Back Calculator</title>
+  <style>
+    body { font-family: 'Malgun Gothic', sans-serif; margin: 20px; line-height: 1.6; background-color: #fcfcfc; }
+    h1 { font-size: 22px; color: #333; border-bottom: 2px solid #4CAF50; padding-bottom: 10px; }
+    
+    .input-grid { display: grid; grid-template-columns: 150px 250px 150px 250px; gap: 12px; max-width: 900px; align-items: center; margin-bottom: 30px; }
+    label { font-weight: bold; color: #555; }
+    input, select { width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; font-size: 14px; }
+
+    .result-container { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; max-width: 900px; background: white; padding: 20px; border-radius: 8px; border: 1px solid #eee; }
+    .result-group { display: flex; flex-direction: column; gap: 15px; }
+    .result-row { display: flex; align-items: center; justify-content: space-between; }
+    .result-label { font-weight: bold; color: #444; width: 100px; }
+    .result-box { width: 140px; background: #fff; padding: 8px 12px; border: 1px solid #4CAF50; border-radius: 6px; font-weight: bold; color: #2c3e50; text-align: right; box-shadow: inset 0 1px 2px rgba(0,0,0,0.05); min-height: 1.2em; font-size: 15px; }
+
+    .weight-detail-box { border: 1px solid #c8e6c9; padding: 15px; border-radius: 6px; background-color: #f9fff9; }
+    .sub-label { font-size: 0.9em; color: #666; margin-left: 5px; }
+
+    .btn-area { margin-top: 20px; display: flex; align-items: center; gap: 15px; }
+    .btn { padding: 8px 16px; cursor: pointer; border: none; border-radius: 4px; font-weight: bold; transition: 0.3s; font-size: 14px; }
+    .btn-admin { background-color: #607d8b; color: white; }
+    .btn-add { background-color: #4CAF50; color: white; padding: 6px 12px; font-size: 13px; margin-bottom: 8px; }
+    .btn-del { background-color: #f44336; color: white; padding: 4px 8px; font-size: 13px; border-radius: 3px; }
+    .btn-apply { background-color: #2196F3; color: white; padding: 10px 20px; font-size: 15px; margin-top: 20px; width: 100%; }
+
+    .motor-warning { display: none; background-color: #ff9800; color: white; padding: 8px 15px; border-radius: 5px; font-weight: bold; font-size: 14px; animation: blink 1.5s infinite; box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
+    @keyframes blink { 0% { opacity: 1; } 50% { opacity: 0.7; } 100% { opacity: 1; } }
+
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; background: white; }
+    th, td { border: 1px solid #ddd; padding: 10px 6px; text-align: center; }
+    .head-system { background-color: #e3f2fd; color: #1565c0; font-weight: bold; } 
+    .head-parts { background-color: #fff3e0; color: #e65100; font-weight: bold; }  
+    .col-sep { border-left: 3px double #ccc !important; }
+
+    .admin-only { display: none; margin-top: 20px; border: 2px dashed #607d8b; padding: 20px; border-radius: 8px; overflow-x: auto; }
+    .edit-input { width: 95%; text-align: center; border: 1px solid #4a90e2; padding: 6px; border-radius: 4px; font-size: 14px; box-sizing: border-box; }
+    .unit-text { font-size: 12px; color: #777; white-space: nowrap; }
+  </style>
+</head>
+<body>
+
+<h1>Wood Stack Back Calculator</h1>
+
+<div class="input-grid">
+  <label>슬랫 사이즈</label><select id="slatSize"></select>
+  <label>시스템 선택</label><select id="system"></select>
+  <label>슬랫 종류</label><select id="slatType"></select>
+  <label>가로 (cm)</label><input type="number" id="width" placeholder="예: 150" />
+  <label>세로 (cm)</label><input type="number" id="height" placeholder="예: 200" />
+</div>
+
+<div class="result-container">
+  <div class="result-group">
+    <div class="result-row"><span class="result-label">총 높이</span><div class="result-box" id="totalHeight"></div></div>
+    <div class="result-row"><span class="result-label">타공 개수</span><div class="result-box" id="holeCount"></div></div>
+    <div class="result-row"><span class="result-label">총 슬랫 개수</span><div class="result-box" id="slatCount"></div></div>
+  </div>
+  <div class="result-group">
+    <div class="result-row"><span class="result-label">총 무게</span><div class="result-box" id="totalWeight"></div></div>
+    <div class="weight-detail-box">
+      <div class="result-row" style="margin-bottom:8px;"><span class="sub-label">└ 슬랫</span><div class="result-box" id="weightSlat"></div></div>
+      <div class="result-row" style="margin-bottom:8px;"><span class="sub-label">└ 사각봉/튜브</span><div class="result-box" id="weightTube"></div></div>
+      <div class="result-row" style="margin-bottom:8px;"><span class="sub-label">└ 부속(타공)</span><div class="result-box" id="weightParts"></div></div>
+      <div class="result-row" style="margin-bottom:8px;"><span class="sub-label">└ 상단레일</span><div class="result-box" id="weightRail"></div></div>
+      <div class="result-row"><span class="sub-label">└ 하목</span><div class="result-box" id="weightBottom"></div></div>
+    </div>
+  </div>
+</div>
+
+<div class="btn-area">
+  <button class="btn btn-admin" onclick="checkAdmin()">관리자 모드</button>
+  <div id="motorWarning" class="motor-warning">⚠️ 전동 제품: 계산된 총 무게에 반드시 모터 무게를 추가하세요!</div>
+</div>
+
+<div id="adminArea" class="admin-only">
+  <h3 style="color:#607d8b;">🔒 관리자 데이터 설정 (수정 후 반드시 아래 '적용'을 눌러주세요)</h3>
+  <div style="display: flex; justify-content: space-between; align-items: center;">
+    <h4>1. 시스템 및 부속 무게 설정</h4>
+    <button class="btn btn-add" onclick="addRow('system')">+ 시스템 추가</button>
+  </div>
+  <table id="systemTable"></table>
+
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-top:40px;">
+    <h4>2. 슬랫 종류 및 단위 무게 설정</h4>
+    <button class="btn btn-add" onclick="addRow('slat')">+ 슬랫 종류 추가</button>
+  </div>
+  <table id="slatTypeTable"></table>
+
+  <button class="btn btn-apply" onclick="applyChanges()">💾 변경사항 적용하기</button>
+</div>
+
+<script>
+// 초기 데이터
+let CONFIG = {
+  slatSizes: [25, 35, 50, 63],
+  systems: [
+    { name: '25mm일반', size: 25, railH: 34, railW: 0.374, tubeW: 0.063, snap: 5, p2: 85, p3: 120, p4: 155, p5: 190 },
+    { name: '35mm일반', size: 35, railH: 46, railW: 0.374, tubeW: 0.063, snap: 5, p2: 120, p3: 170, p4: 220, p5: 270 },
+    { name: '50mm일반(중)', size: 50, railH: 60, railW: 0.518, tubeW: 0.066, snap: 10, p2: 160, p3: 200, p4: 240, p5: 280 },
+    { name: '50mm신형상박스', size: 50, railH: 60, railW: 0.616, tubeW: 0.066, snap: 10, p2: 165, p3: 210, p4: 255, p5: 300 },
+    { name: '63mm일반(대)', size: 63, railH: 62, railW: 0.668, tubeW: 0.066, snap: 10, p2: 200, p3: 240, p4: 290, p5: 340 },
+    { name: 'CLS40(전동)', size: 50, railH: 63, railW: 0.717, tubeW: 0.688, snap: 10, p2: 249, p3: 436, p4: 459, p5: 646 },
+    { name: 'CLS50(전동)', size: 63, railH: 73, railW: 0.877, tubeW: 1.026, snap: 10, p2: 300, p3: 530, p4: 560, p5: 780 }
+  ],
+  slatTypes: [
+    { size: 25, name: '오동', weight: 0.018 },
+    { size: 35, name: '플레인 오동', weight: 0.038 },
+    { size: 50, name: '뉴질랜드', weight: 0.059 },
+    { size: 50, name: '천연우드(소나무)', weight: 0.074 },
+    { size: 50, name: '엔틱 에코오동', weight: 0.047 },
+    { size: 50, name: '에코오동', weight: 0.045 },
+    { size: 50, name: '플레인 오동', weight: 0.057 },
+    { size: 50, name: '(대원) 오동 직각', weight: 0.041 },
+    { size: 50, name: '방염 오동', weight: 0.071 },
+    { size: 50, name: '방염 엔틱 오동', weight: 0.071 },
+    { size: 50, name: '마루파', weight: 0.057 },
+    { size: 50, name: '편백나무(히노끼)', weight: 0.048 },
+    { size: 50, name: '데코우드(RGB) 방염', weight: 0.11 },
+    { size: 50, name: '바스우드', weight: 0.066 },
+    { size: 50, name: '대나무', weight: 0.63 },
+    { size: 63, name: '고전우드', weight: 0.08 },
+    { size: 63, name: '마루파', weight: 0.078 }
+  ],
+  bottomWood: { 25: { h: 15, w: 0.2 }, 35: { h: 15, w: 0.32 }, 50: { h: 15, w: 0.68 }, 63: { h: 17, w: 0.97 } },
+  slatPitch: { 25: 21.5, 35: 32, 50: 46, 63: 56 }
+};
+
+// 화면에 보이는 테이블의 값들을 수집하여 CONFIG에 반영
+function applyChanges() {
+  // 시스템 테이블 수집
+  const sRows = document.querySelectorAll('#systemTable tr:not(:first-child)');
+  const newSystems = [];
+  sRows.forEach(row => {
+    const inputs = row.querySelectorAll('input, select');
+    newSystems.push({
+      name: inputs[0].value,
+      size: Number(inputs[1].value),
+      railH: Number(inputs[2].value),
+      railW: Number(inputs[3].value),
+      tubeW: Number(inputs[4].value),
+      snap: 10,
+      p2: Number(inputs[5].value),
+      p3: Number(inputs[6].value),
+      p4: Number(inputs[7].value),
+      p5: Number(inputs[8].value)
+    });
+  });
+  CONFIG.systems = newSystems;
+
+  // 슬랫 테이블 수집
+  const tRows = document.querySelectorAll('#slatTypeTable tr:not(:first-child)');
+  const newSlatTypes = [];
+  tRows.forEach(row => {
+    const inputs = row.querySelectorAll('input, select');
+    newSlatTypes.push({
+      size: Number(inputs[0].value),
+      name: inputs[1].value,
+      weight: Number(inputs[2].value)
+    });
+  });
+  CONFIG.slatTypes = newSlatTypes;
+
+  alert("모든 변경사항이 계산기에 적용되었습니다!");
+  updateOptions();
+}
+
+function calculate() {
+  const widthCm = Number(document.getElementById('width').value);
+  const heightCm = Number(document.getElementById('height').value);
+  if (!widthCm || !heightCm) return;
+  const widthMm = widthCm * 10;
+  const heightMm = heightCm * 10;
+  const curSize = Number(document.getElementById('slatSize').value);
+  const systemName = document.getElementById('system').value;
+  
+  if (systemName.includes('전동')) document.getElementById('motorWarning').style.display = 'block';
+  else document.getElementById('motorWarning').style.display = 'none';
+
+  const system = CONFIG.systems.find(s => s.name === systemName);
+  const slat = CONFIG.slatTypes.find(t => t.name === document.getElementById('slatType').value && t.size === curSize);
+  const bw = CONFIG.bottomWood[curSize] || {h:15, w:0.5};
+  if(!system || !slat) return;
+
+  const slatCnt = Math.round((heightMm - (system.railH + bw.h)) / (CONFIG.slatPitch[curSize] || 46)) - 1;
+  const totalHeightCm = ((slatCnt * 3.3) + system.snap + system.railH + bw.h) / 10;
+  const widthM = widthMm / 1000;
+  const slatW = slat.weight * widthM * slatCnt;
+  const railW = system.railW * widthM;
+  const tubeW = system.tubeW * widthM;
+  const bottomW = bw.w * widthM;
+  const holes = calcHoleCount(widthMm, curSize);
+  let partsW = 0; if (typeof holes === 'number') partsW = (system['p' + holes] || 0) / 1000;
+  
+  document.getElementById('totalHeight').innerText = totalHeightCm.toFixed(2) + " cm";
+  document.getElementById('totalWeight').innerText = (slatW + railW + tubeW + bottomW + partsW).toFixed(2) + " kg";
+  document.getElementById('weightSlat').innerText = slatW.toFixed(2) + " kg";
+  document.getElementById('weightRail').innerText = railW.toFixed(2) + " kg";
+  document.getElementById('weightTube').innerText = tubeW.toFixed(2) + " kg";
+  document.getElementById('weightBottom').innerText = bottomW.toFixed(2) + " kg";
+  document.getElementById('weightParts').innerText = (partsW*1000).toFixed(0) + " g";
+  document.getElementById('holeCount').innerText = (typeof holes === 'number') ? holes + " 개" : holes;
+  document.getElementById('slatCount').innerText = slatCnt + " 개";
+}
+
+function calcHoleCount(widthMm, size) {
+  const limit = (size <= 35) ? [750, 1210, 1650, 2400] : [810, 1310, 1810, 2400];
+  if (widthMm < limit[0]) return 2; if (widthMm < limit[1]) return 3; if (widthMm < limit[2]) return 4; if (widthMm <= limit[3]) return 5;
+  return '길이 초과';
+}
+
+function checkAdmin() {
+  if (prompt("관리자 비밀번호") === 'admin') { document.getElementById('adminArea').style.display = 'block'; renderAdminTables(); }
+}
+
+function renderAdminTables() {
+  let shtml = `<tr><th class="head-system">명칭(수정)</th><th class="head-system">슬랫 사이즈</th><th class="head-system">레일 높이</th><th class="head-system">레일 무게</th><th class="head-system">튜브 무게</th><th class="head-parts col-sep">2타공 무게</th><th class="head-parts">3타공 무게</th><th class="head-parts">4타공 무게</th><th class="head-parts">5타공 무게</th><th class="head-system">관리</th></tr>`;
+  CONFIG.systems.forEach((s, i) => {
+    shtml += `<tr>
+      <td><input class="edit-input" value="${s.name}"></td>
+      <td><div class="edit-cell">${getSizeDropdown(s.size)}<span class="unit-text">mm</span></div></td>
+      <td><div class="edit-cell"><input class="edit-input" value="${s.railH}"><span class="unit-text">mm</span></div></td>
+      <td><div class="edit-cell"><input class="edit-input" value="${s.railW}"><span class="unit-text">kg/m</span></div></td>
+      <td><div class="edit-cell"><input class="edit-input" value="${s.tubeW}"><span class="unit-text">kg/m</span></div></td>
+      <td class="col-sep"><div class="edit-cell"><input class="edit-input" value="${s.p2}"><span class="unit-text">g</span></div></td>
+      <td><div class="edit-cell"><input class="edit-input" value="${s.p3}"><span class="unit-text">g</span></div></td>
+      <td><div class="edit-cell"><input class="edit-input" value="${s.p4}"><span class="unit-text">g</span></div></td>
+      <td><div class="edit-cell"><input class="edit-input" value="${s.p5}"><span class="unit-text">g</span></div></td>
+      <td><button class="btn-del" onclick="this.closest('tr').remove()">-</button></td>
+    </tr>`;
+  });
+  document.getElementById('systemTable').innerHTML = shtml;
+
+  let lhtml = `<tr><th>슬랫 사이즈</th><th>슬랫종류명</th><th>단위무게</th><th>관리</th></tr>`;
+  CONFIG.slatTypes.forEach((t, i) => {
+    lhtml += `<tr>
+      <td><div class="edit-cell">${getSizeDropdown(t.size)}<span class="unit-text">mm</span></div></td>
+      <td><input class="edit-input" value="${t.name}"></td>
+      <td><div class="edit-cell"><input class="edit-input" value="${t.weight}"><span class="unit-text">kg/m</span></div></td>
+      <td><button class="btn-del" onclick="this.closest('tr').remove()">-</button></td>
+    </tr>`;
+  });
+  document.getElementById('slatTypeTable').innerHTML = lhtml;
+}
+
+function getSizeDropdown(currentValue) {
+  let selectHtml = `<select class="edit-input">`;
+  [25, 35, 50, 63].forEach(s => { selectHtml += `<option value="${s}" ${s == currentValue ? 'selected' : ''}>${s}</option>`; });
+  selectHtml += `</select>`; return selectHtml;
+}
+
+function addRow(type) {
+  if (type === 'system') {
+    const table = document.getElementById('systemTable');
+    const row = table.insertRow(-1);
+    row.innerHTML = `<td><input class="edit-input" value="새 시스템"></td><td><div class="edit-cell">${getSizeDropdown(50)}<span class="unit-text">mm</span></div></td><td><div class="edit-cell"><input class="edit-input" value="0"><span class="unit-text">mm</span></div></td><td><div class="edit-cell"><input class="edit-input" value="0"><span class="unit-text">kg/m</span></div></td><td><div class="edit-cell"><input class="edit-input" value="0"><span class="unit-text">kg/m</span></div></td><td class="col-sep"><div class="edit-cell"><input class="edit-input" value="0"><span class="unit-text">g</span></div></td><td><div class="edit-cell"><input class="edit-input" value="0"><span class="unit-text">g</span></div></td><td><div class="edit-cell"><input class="edit-input" value="0"><span class="unit-text">g</span></div></td><td><div class="edit-cell"><input class="edit-input" value="0"><span class="unit-text">g</span></div></td><td><button class="btn-del" onclick="this.closest('tr').remove()">-</button></td>`;
+  } else {
+    const table = document.getElementById('slatTypeTable');
+    const row = table.insertRow(-1);
+    row.innerHTML = `<td><div class="edit-cell">${getSizeDropdown(50)}<span class="unit-text">mm</span></div></td><td><input class="edit-input" value="새 슬랫"></td><td><div class="edit-cell"><input class="edit-input" value="0"><span class="unit-text">kg/m</span></div></td><td><button class="btn-del" onclick="this.closest('tr').remove()">-</button></td>`;
+  }
+}
+
+function updateOptions() {
+  const size = document.getElementById('slatSize').value;
+  const sysSel = document.getElementById('system');
+  const typeSel = document.getElementById('slatType');
+  const oldSys = sysSel.value; const oldType = typeSel.value;
+  sysSel.innerHTML = ''; CONFIG.systems.filter(s => s.size == size).forEach(s => sysSel.add(new Option(s.name, s.name)));
+  typeSel.innerHTML = ''; CONFIG.slatTypes.filter(t => t.size == size).forEach(t => typeSel.add(new Option(t.name, t.name)));
+  if([...sysSel.options].some(o => o.value === oldSys)) sysSel.value = oldSys;
+  if([...typeSel.options].some(o => o.value === oldType)) typeSel.value = oldType;
+  calculate();
+}
+
+window.onload = () => {
+  [25, 35, 50, 63].forEach(s => document.getElementById('slatSize').add(new Option(s + 'mm', s)));
+  document.getElementById('slatSize').onchange = updateOptions;
+  document.querySelectorAll('#width, #height, #slatSize, #system, #slatType').forEach(el => el.oninput = calculate);
+  updateOptions();
+};
+</script>
+</body>
+</html>
