@@ -1,529 +1,167 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>우드 스택백 계산기</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>우드 스택백 계산기</title>
 
-  <style>
-    /* =========================
-       기본 레이아웃 (중앙 정렬)
-    ========================= */
-    body{
-      font-family: 'Malgun Gothic', sans-serif;
-      margin: 0;
-      line-height: 1.6;
-      background-color: #fcfcfc;
-      color: #333;
-    }
+<style>
+  body{
+    margin:0;
+    font-family:'Malgun Gothic',sans-serif;
+    background:#fcfcfc;
+    color:#333;
+  }
+  .wrapper{
+    max-width:980px;
+    margin:0 auto;
+    padding:20px;
+    box-sizing:border-box;
+  }
+  h1{
+    font-size:22px;
+    border-bottom:2px solid #90a4ae;
+    padding-bottom:10px;
+  }
 
-    .wrapper{
-      max-width: 980px;
-      margin: 0 auto;
-      padding: 20px;
-      box-sizing: border-box;
-    }
+  /* 입력 */
+  .panel{
+    background:#fff;
+    border:1px solid #eee;
+    border-radius:10px;
+    padding:16px;
+    margin-bottom:18px;
+  }
+  .input-grid{
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:14px;
+  }
+  .field{display:flex;flex-direction:column;gap:6px;}
+  label{font-size:13px;font-weight:bold;color:#555;}
+  input,select{
+    padding:10px;
+    border:1px solid #ccc;
+    border-radius:8px;
+    font-size:14px;
+    box-sizing:border-box;
+  }
+  input:focus,select:focus{
+    border-color:#90a4ae;
+    box-shadow:0 0 0 3px rgba(144,164,174,.15);
+    outline:none;
+  }
 
-    h1 {
-      font-size: 22px;
-      color: #333;
-      border-bottom: 2px solid #90a4ae;
-      padding-bottom: 10px;
-      margin: 0 0 16px 0;
-    }
+  /* 결과 */
+  .result-container{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:30px;
+    background:#fff;
+    padding:20px;
+    border-radius:10px;
+    border:1px solid #eee;
+  }
+  .result-group{display:flex;flex-direction:column;gap:15px;}
+  .result-row{display:flex;justify-content:space-between;align-items:center;gap:12px;}
+  .result-label{font-weight:bold;width:110px;}
 
-    /* =========================
-       메인 입력 UI
-    ========================= */
-    .panel {
-      background: #fff;
-      border: 1px solid #eee;
-      border-radius: 10px;
-      padding: 16px;
-      box-shadow: 0 1px 4px rgba(0,0,0,0.04);
-      margin-bottom: 18px;
-    }
+  .result-box{
+    width:130px;
+    height:40px;
+    padding:8px 9px;
+    background:#f7f8fa;
+    border:1px solid #ddd;
+    border-radius:8px;
+    font-weight:600;
+    display:flex;
+    align-items:center;
+    justify-content:flex-end;
+    box-sizing:border-box;
+  }
 
-    .input-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 14px;
-      align-items: stretch;
-    }
+  /* ✅ 총높이/총무게 강조 */
+  #totalHeight, #totalWeight{
+    background:#ffffff;
+    border:2px solid #2196F3;
+    box-shadow:0 2px 10px rgba(33,150,243,0.15);
+    font-size:16px;
+    font-weight:800;
+  }
 
-    .field {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      min-width: 0;
-    }
+  .weight-detail-box{
+    border:1px solid #eee;
+    padding:15px;
+    border-radius:10px;
+    background:#fafafa;
+  }
 
-    .field label {
-      font-weight: bold;
-      color: #555;
-      font-size: 13px;
-    }
-
-    input, select {
-      width: 100%;
-      padding: 10px 10px;
-      border: 1px solid #ccc;
-      border-radius: 8px;
-      box-sizing: border-box;
-      font-size: 14px;
-      background: #fff;
-      outline: none;
-    }
-
-    input:focus, select:focus {
-      border-color: #90a4ae;
-      box-shadow: 0 0 0 3px rgba(144,164,174,0.15);
-    }
-
-    .hint-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      margin-top: 10px;
-      flex-wrap: wrap;
-    }
-
-    .hint {
-      color: #777;
-      font-size: 12px;
-    }
-
-    /* =========================
-       결과 UI
-    ========================= */
-    .result-container {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 30px;
-      background: white;
-      padding: 20px;
-      border-radius: 10px;
-      border: 1px solid #eee;
-      box-shadow: 0 1px 4px rgba(0,0,0,0.04);
-    }
-
-    .result-group { display: flex; flex-direction: column; gap: 15px; }
-    .result-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-    .result-label { font-weight: bold; color: #444; width: 110px; flex: 0 0 auto; }
-
-    /* ✅ 1번안 + 높이 동일(입력 전/후) */
-    .result-box {
-      width: 130px;
-      background: #f7f8fa;
-      padding: 8px 9px;
-      border: 1px solid #ddd;
-      border-radius: 8px;
-      font-weight: 600;
-      color: #2c3e50;
-
-      /* ✅ 입력 전/후 박스 높이 동일 */
-      height: 40px;
-      display: flex;
-      align-items: center;
-      justify-content: flex-end;
-
-      box-shadow: inset 0 1px 2px rgba(0,0,0,0.03);
-      font-size: 15px;
-      flex: 0 0 auto;
-
-      /* ✅ (1번안 핵심) width 안에 padding/border 포함 */
-      box-sizing: border-box;
-    }
-
-    .result-box:not(:empty) {
-      background: #ffffff;
-      border-color: #b0bec5;
-    }
-
-    #totalWeight, #totalHeight {
-      border-color: #90a4ae;
-      background: #ffffff;
-    }
-
-    .weight-detail-box {
-      border: 1px solid #eee;
-      padding: 15px;
-      border-radius: 10px;
-      background-color: #fafafa;
-    }
-
-    .sub-label { font-size: 0.92em; color: #555; margin-left: 0; }
-
-    /* =========================
-       버튼 / 경고
-    ========================= */
-    .btn-area {
-      margin-top: 16px;
-      display: flex;
-      align-items: center;
-      gap: 15px;
-      flex-wrap: wrap;
-    }
-
-    .btn {
-      padding: 10px 16px;
-      cursor: pointer;
-      border: none;
-      border-radius: 8px;
-      font-weight: bold;
-      transition: 0.3s;
-      font-size: 14px;
-    }
-
-    .btn:hover { filter: brightness(0.97); }
-    .btn-admin { background-color: #607d8b; color: white; }
-    .btn-add { background-color: #4CAF50; color: white; padding: 6px 12px; font-size: 13px; margin-bottom: 8px; }
-    .btn-del { background-color: #f44336; color: white; padding: 4px 8px; font-size: 13px; border-radius: 3px; }
-    .btn-apply { background-color: #2196F3; color: white; padding: 10px 20px; font-size: 15px; margin-top: 20px; width: 100%; border-radius: 10px; }
-
-    .motor-warning {
-      display: none;
-      background-color: #ff9800;
-      color: white;
-      padding: 8px 15px;
-      border-radius: 8px;
-      font-weight: bold;
-      font-size: 14px;
-      animation: blink 1.5s infinite;
-      box-shadow: 0 2px 5px rgba(0,0,0,0.15);
-    }
-
-    @keyframes blink { 0% { opacity: 1; } 50% { opacity: 0.7; } 100% { opacity: 1; } }
-
-    /* =========================
-       관리자 테이블
-    ========================= */
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-top: 10px;
-      font-size: 14px;
-      background: white;
-    }
-
-    th, td { border: 1px solid #ddd; padding: 10px 6px; text-align: center; }
-    .head-system { background-color: #e3f2fd; color: #1565c0; font-weight: bold; }
-    .head-parts { background-color: #fff3e0; color: #e65100; font-weight: bold; }
-    .col-sep { border-left: 3px double #ccc !important; }
-
-    .admin-only {
-      display: none;
-      margin-top: 20px;
-      border: 2px dashed #607d8b;
-      padding: 20px;
-      border-radius: 10px;
-      overflow-x: auto;
-      background:#fff;
-    }
-
-    .edit-input {
-      width: 95%;
-      text-align: center;
-      border: 1px solid #4a90e2;
-      padding: 6px;
-      border-radius: 6px;
-      font-size: 14px;
-      box-sizing: border-box;
-    }
-
-    .unit-text { font-size: 12px; color: #777; white-space: nowrap; }
-    .edit-cell { display:flex; align-items:center; gap:6px; justify-content:center; }
-
-    /* =========================
-       반응형
-    ========================= */
-    @media (max-width: 980px) {
-      .input-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    }
-
-    @media (max-width: 768px) {
-      .wrapper { padding: 10px; }
-      h1 { font-size: 18px; }
-
-      .panel { padding: 14px; }
-      .input-grid { grid-template-columns: 1fr; gap: 12px; }
-
-      .result-container { grid-template-columns: 1fr; gap: 18px; padding: 15px; }
-      .result-row { flex-direction: column; align-items: stretch; }
-      .result-label { width: auto; font-size: 14px; }
-
-      /* 모바일에서도 동일 높이 유지 */
-      .result-box { width: 100%; font-size: 14px; height: 40px; }
-
-      .btn-area { flex-direction: column; align-items: stretch; gap: 10px; }
-      .btn { width: 100%; }
-
-      table { min-width: 700px; font-size: 13px; }
-    }
-
-    /* =========================
-       관리자 비밀번호 모달
-    ========================= */
-    .modal-backdrop {
-      display: none;
-      position: fixed; inset: 0;
-      background: rgba(0,0,0,0.35);
-      z-index: 9999;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-
-    .modal {
-      width: 100%;
-      max-width: 420px;
-      background: #fff;
-      border-radius: 12px;
-      border: 1px solid #eee;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
-      padding: 18px;
-      box-sizing: border-box;
-    }
-
-    .modal h3 { margin: 0 0 10px 0; font-size: 16px; color: #333; }
-    .modal p { margin: 0 0 12px 0; font-size: 13px; color: #666; }
-
-    .modal input[type="password"]{
-      width: 100%;
-      padding: 10px 12px;
-      border: 1px solid #ccc;
-      border-radius: 8px;
-      font-size: 14px;
-      box-sizing: border-box;
-      outline: none;
-    }
-
-    .modal input::placeholder{ color: rgba(0,0,0,0.35); }
-
-    .modal-actions{ display: flex; gap: 10px; margin-top: 12px; }
-    .btn-cancel { background: #e0e0e0; color: #333; }
-    .btn-confirm { background: #607d8b; color: #fff; }
-
-    .modal-error{ display:none; margin-top: 10px; color: #d32f2f; font-size: 13px; font-weight: bold; }
-  </style>
+  /* 반응형 */
+  @media(max-width:768px){
+    .input-grid{grid-template-columns:1fr;}
+    .result-container{grid-template-columns:1fr;}
+    .result-row{flex-direction:column;align-items:stretch;}
+    .result-label{width:auto;}
+    .result-box{width:100%;}
+  }
+</style>
 </head>
 
 <body>
-  <div class="wrapper">
+<div class="wrapper">
+  <h1>우드 스택백 계산기</h1>
 
-    <h1>우드 스택백 계산기</h1>
-
-    <!-- 입력 UI -->
-    <div class="panel">
-      <div class="input-grid">
-        <div class="field">
-          <label for="slatSize">슬랫 사이즈</label>
-          <select id="slatSize"></select>
-        </div>
-
-        <div class="field">
-          <label for="system">시스템 선택</label>
-          <select id="system"></select>
-        </div>
-
-        <div class="field">
-          <label for="slatType">슬랫 종류</label>
-          <select id="slatType"></select>
-        </div>
-
-        <div class="field">
-          <label for="width">가로 (cm)</label>
-          <input type="number" id="width" placeholder="예: 150" inputmode="decimal" />
-        </div>
-
-        <div class="field">
-          <label for="height">세로 (cm)</label>
-          <input type="number" id="height" placeholder="예: 200" inputmode="decimal" />
-        </div>
-      </div>
-
-      <div class="hint-row">
-        <div class="hint">※ 값 입력하면 자동 계산됩니다.</div>
-        <div id="motorWarning" class="motor-warning">⚠️ 전동 제품: 계산된 총 무게에 반드시 모터 무게를 추가하세요!</div>
-      </div>
-    </div>
-
-    <!-- 결과 UI -->
-    <div class="result-container">
-      <div class="result-group">
-        <div class="result-row"><span class="result-label">총 높이</span><div class="result-box" id="totalHeight"></div></div>
-        <div class="result-row"><span class="result-label">타공 개수</span><div class="result-box" id="holeCount"></div></div>
-        <div class="result-row"><span class="result-label">총 슬랫 개수</span><div class="result-box" id="slatCount"></div></div>
-      </div>
-
-      <div class="result-group">
-        <div class="result-row"><span class="result-label">총 무게</span><div class="result-box" id="totalWeight"></div></div>
-
-        <div class="weight-detail-box">
-          <div class="result-row" style="margin-bottom:8px;"><span class="sub-label">슬랫</span><div class="result-box" id="weightSlat"></div></div>
-          <div class="result-row" style="margin-bottom:8px;"><span class="sub-label">사각봉/튜브</span><div class="result-box" id="weightTube"></div></div>
-          <div class="result-row" style="margin-bottom:8px;"><span class="sub-label">부속(타공)</span><div class="result-box" id="weightParts"></div></div>
-          <div class="result-row" style="margin-bottom:8px;"><span class="sub-label">상단레일</span><div class="result-box" id="weightRail"></div></div>
-          <div class="result-row"><span class="sub-label">하목</span><div class="result-box" id="weightBottom"></div></div>
-        </div>
-      </div>
-    </div>
-
-    <div class="btn-area">
-      <button class="btn btn-admin" id="adminBtn" type="button">관리자 모드</button>
-    </div>
-
-    <div id="adminArea" class="admin-only">
-      <h3 style="color:#607d8b;">🔒 관리자 데이터 설정 (수정 후 반드시 아래 '적용'을 눌러주세요)</h3>
-
-      <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
-        <h4 style="margin: 0;">1. 시스템 및 부속 무게 설정</h4>
-        <button class="btn btn-add" type="button" onclick="addRow('system')">+ 시스템 추가</button>
-      </div>
-      <table id="systemTable"></table>
-
-      <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-top:40px;">
-        <h4 style="margin: 0;">2. 슬랫 종류 및 단위 무게 설정</h4>
-        <button class="btn btn-add" type="button" onclick="addRow('slat')">+ 슬랫 종류 추가</button>
-      </div>
-      <table id="slatTypeTable"></table>
-
-      <button class="btn btn-apply" type="button" onclick="applyChanges()">💾 변경사항 적용하기</button>
-    </div>
-
-  </div><!-- /wrapper -->
-
-  <!-- 관리자 비밀번호 모달 -->
-  <div class="modal-backdrop" id="adminModal">
-    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="adminModalTitle">
-      <h3 id="adminModalTitle">관리자 비밀번호</h3>
-      <p>비밀번호를 입력하면 관리자 설정 화면이 열립니다.</p>
-      <input type="password" id="adminPasswordInput" placeholder="admin" autocomplete="current-password" />
-      <div class="modal-error" id="adminModalError">비밀번호가 틀렸습니다.</div>
-      <div class="modal-actions">
-        <button class="btn btn-cancel" type="button" id="adminCancelBtn">취소</button>
-        <button class="btn btn-confirm" type="button" id="adminConfirmBtn">확인</button>
-      </div>
+  <div class="panel">
+    <div class="input-grid">
+      <div class="field"><label>슬랫 사이즈</label><select id="slatSize"></select></div>
+      <div class="field"><label>시스템</label><select id="system"></select></div>
+      <div class="field"><label>슬랫 종류</label><select id="slatType"></select></div>
+      <div class="field"><label>가로(cm)</label><input id="width" type="number" inputmode="decimal"></div>
+      <div class="field"><label>세로(cm)</label><input id="height" type="number" inputmode="decimal"></div>
     </div>
   </div>
 
+  <div class="result-container">
+    <div class="result-group">
+      <div class="result-row"><span class="result-label">총 높이</span><div id="totalHeight" class="result-box"></div></div>
+      <div class="result-row"><span class="result-label">타공 개수</span><div id="holeCount" class="result-box"></div></div>
+      <div class="result-row"><span class="result-label">슬랫 개수</span><div id="slatCount" class="result-box"></div></div>
+    </div>
+
+    <div class="result-group">
+      <div class="result-row"><span class="result-label">총 무게</span><div id="totalWeight" class="result-box"></div></div>
+      <div class="weight-detail-box">
+        <div class="result-row"><span>슬랫</span><div id="weightSlat" class="result-box"></div></div>
+        <div class="result-row"><span>튜브</span><div id="weightTube" class="result-box"></div></div>
+        <div class="result-row"><span>레일</span><div id="weightRail" class="result-box"></div></div>
+        <div class="result-row"><span>하목</span><div id="weightBottom" class="result-box"></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
 <script>
-let CONFIG = {
-  slatSizes: [25, 35, 50, 63],
-  systems: [
-    { name: '25mm일반', size: 25, railH: 34, railW: 0.374, tubeW: 0.063, snap: 5, p2: 85, p3: 120, p4: 155, p5: 190 },
-    { name: '35mm일반', size: 35, railH: 46, railW: 0.374, tubeW: 0.063, snap: 5, p2: 120, p3: 170, p4: 220, p5: 270 },
-    { name: '50mm일반(중)', size: 50, railH: 60, railW: 0.518, tubeW: 0.066, snap: 10, p2: 160, p3: 200, p4: 240, p5: 280 },
-    { name: '50mm신형상박스', size: 50, railH: 60, railW: 0.616, tubeW: 0.066, snap: 10, p2: 165, p3: 210, p4: 255, p5: 300 },
-    { name: '63mm일반(대)', size: 63, railH: 62, railW: 0.668, tubeW: 0.066, snap: 10, p2: 200, p3: 240, p4: 290, p5: 340 },
-    { name: 'CLS40(전동)', size: 50, railH: 63, railW: 0.717, tubeW: 0.688, snap: 10, p2: 249, p3: 436, p4: 459, p5: 646 },
-    { name: 'CLS50(전동)', size: 63, railH: 73, railW: 0.877, tubeW: 1.026, snap: 10, p2: 300, p3: 530, p4: 560, p5: 780 }
+const CONFIG = {
+  systems:[
+    {name:'25mm일반',   size:25, railH:34, railW:0.374, tubeW:0.063, snap:2},
+    {name:'35mm일반',   size:35, railH:46, railW:0.374, tubeW:0.063, snap:2.5},
+    {name:'50mm일반(중)', size:50, railH:60, railW:0.518, tubeW:0.066, snap:10},
+    {name:'63mm일반(대)', size:63, railH:62, railW:0.668, tubeW:0.066, snap:10}
   ],
-  slatTypes: [
-    { size: 25, name: '오동', weight: 0.018 },
-    { size: 35, name: '플레인 오동', weight: 0.038 },
-    { size: 50, name: '뉴질랜드', weight: 0.059 },
-    { size: 50, name: '천연우드(소나무)', weight: 0.074 },
-    { size: 50, name: '엔틱 에코오동', weight: 0.047 },
-    { size: 50, name: '에코오동', weight: 0.045 },
-    { size: 50, name: '플레인 오동', weight: 0.057 },
-    { size: 50, name: '(대원) 오동 직각', weight: 0.041 },
-    { size: 50, name: '방염 오동', weight: 0.071 },
-    { size: 50, name: '방염 엔틱 오동', weight: 0.071 },
-    { size: 50, name: '마루파', weight: 0.057 },
-    { size: 50, name: '편백나무(히노끼)', weight: 0.048 },
-    { size: 50, name: '데코우드(RGB) 방염', weight: 0.11 },
-    { size: 50, name: '바스우드', weight: 0.066 },
-    { size: 50, name: '대나무', weight: 0.63 },
-    { size: 63, name: '고전우드', weight: 0.08 },
-    { size: 63, name: '마루파', weight: 0.078 }
+  slatTypes:[
+    {size:25, name:'오동', weight:0.018},
+    {size:35, name:'플레인 오동', weight:0.038},
+    {size:50, name:'뉴질랜드', weight:0.059},
+    {size:63, name:'마루파', weight:0.078}
   ],
-  bottomWood: { 25: { h: 15, w: 0.2 }, 35: { h: 15, w: 0.32 }, 50: { h: 15, w: 0.68 }, 63: { h: 17, w: 0.97 } },
-  slatPitch: { 25: 21.5, 35: 32, 50: 46, 63: 56 }
+  bottomWood:{25:{h:15,w:0.2},35:{h:15,w:0.32},50:{h:15,w:0.68},63:{h:17,w:0.97}},
+  slatPitch:{25:21.5,35:32,50:46,63:56}
 };
 
-function applyChanges() {
-  const sRows = document.querySelectorAll('#systemTable tr:not(:first-child)');
-  const newSystems = [];
-  sRows.forEach(row => {
-    const inputs = row.querySelectorAll('input, select');
-    newSystems.push({
-      name: inputs[0].value,
-      size: Number(inputs[1].value),
-      railH: Number(inputs[2].value),
-      railW: Number(inputs[3].value),
-      tubeW: Number(inputs[4].value),
-      snap: 10,
-      p2: Number(inputs[5].value),
-      p3: Number(inputs[6].value),
-      p4: Number(inputs[7].value),
-      p5: Number(inputs[8].value)
-    });
-  });
-  CONFIG.systems = newSystems;
-
-  const tRows = document.querySelectorAll('#slatTypeTable tr:not(:first-child)');
-  const newSlatTypes = [];
-  tRows.forEach(row => {
-    const inputs = row.querySelectorAll('input, select');
-    newSlatTypes.push({
-      size: Number(inputs[0].value),
-      name: inputs[1].value,
-      weight: Number(inputs[2].value)
-    });
-  });
-  CONFIG.slatTypes = newSlatTypes;
-
-  alert("모든 변경사항이 계산기에 적용되었습니다!");
-  updateOptions();
-}
-
-function calculate() {
-  const widthCm = Number(document.getElementById('width').value);
-  const heightCm = Number(document.getElementById('height').value);
-  if (!widthCm || !heightCm) return;
-
-  const widthMm = widthCm * 10;
-  const heightMm = heightCm * 10;
-  const curSize = Number(document.getElementById('slatSize').value);
-  const systemName = document.getElementById('system').value;
-
-  if (systemName.includes('전동')) document.getElementById('motorWarning').style.display = 'block';
-  else document.getElementById('motorWarning').style.display = 'none';
-
-  const system = CONFIG.systems.find(s => s.name === systemName);
-  const slat = CONFIG.slatTypes.find(t => t.name === document.getElementById('slatType').value && t.size === curSize);
-  const bw = CONFIG.bottomWood[curSize] || {h:15, w:0.5};
-  if(!system || !slat) return;
-
-  const slatPitch = (CONFIG.slatPitch[curSize] || 46);
-  const slatCnt = Math.round((heightMm - (system.railH + bw.h)) / slatPitch) - 1;
-
-  const totalHeightCm = ((slatCnt * 3.3) + system.snap + system.railH + bw.h) / 10;
-  const widthM = widthMm / 1000;
-
-  const slatW = slat.weight * widthM * slatCnt;
-  const railW = system.railW * widthM;
-  const tubeW = system.tubeW * widthM;
-  const bottomW = bw.w * widthM;
-
-  const holes = calcHoleCount(widthMm, curSize);
-  let partsW = 0;
-  if (typeof holes === 'number') partsW = (system['p' + holes] || 0) / 1000;
-
-  document.getElementById('totalHeight').innerText = totalHeightCm.toFixed(2) + " cm";
-  document.getElementById('totalWeight').innerText = (slatW + railW + tubeW + bottomW + partsW).toFixed(2) + " kg";
-  document.getElementById('weightSlat').innerText = slatW.toFixed(2) + " kg";
-  document.getElementById('weightRail').innerText = railW.toFixed(2) + " kg";
-  document.getElementById('weightTube').innerText = tubeW.toFixed(2) + " kg";
-  document.getElementById('weightBottom').innerText = bottomW.toFixed(2) + " kg";
-  document.getElementById('weightParts').innerText = (partsW * 1000).toFixed(0) + " g";
-  document.getElementById('holeCount').innerText = (typeof holes === 'number') ? holes + " 개" : holes;
-  document.getElementById('slatCount').innerText = slatCnt + " 개";
-}
+const clamp0 = (n) => Math.max(0, Number.isFinite(n) ? n : 0);
 
 function calcHoleCount(widthMm, size) {
+  if (!Number.isFinite(widthMm) || widthMm <= 0) return 0;
   const limit = (size <= 35) ? [750, 1210, 1650, 2400] : [810, 1310, 1810, 2400];
   if (widthMm < limit[0]) return 2;
   if (widthMm < limit[1]) return 3;
@@ -532,153 +170,78 @@ function calcHoleCount(widthMm, size) {
   return '길이 초과';
 }
 
-function updateOptions() {
-  const size = document.getElementById('slatSize').value;
-  const sysSel = document.getElementById('system');
-  const typeSel = document.getElementById('slatType');
-  const oldSys = sysSel.value;
-  const oldType = typeSel.value;
+function calc(){
+  const wCm = Number(width.value);
+  const hCm = Number(height.value);
+  if(!wCm || !hCm) return;
 
-  sysSel.innerHTML = '';
-  CONFIG.systems.filter(s => s.size == size).forEach(s => sysSel.add(new Option(s.name, s.name)));
+  const sys = CONFIG.systems.find(s => s.name === system.value);
+  const slat = CONFIG.slatTypes.find(s => s.name === slatType.value);
+  if(!sys || !slat) return;
 
-  typeSel.innerHTML = '';
-  CONFIG.slatTypes.filter(t => t.size == size).forEach(t => typeSel.add(new Option(t.name, t.name)));
+  const bw = CONFIG.bottomWood[sys.size];
+  const pitch = CONFIG.slatPitch[sys.size];
 
-  if ([...sysSel.options].some(o => o.value === oldSys)) sysSel.value = oldSys;
-  if ([...typeSel.options].some(o => o.value === oldType)) typeSel.value = oldType;
+  const wMm = wCm * 10;
+  const hMm = hCm * 10;
 
-  calculate();
+  // 슬랫 개수(음수 방지)
+  const rawCnt = Math.round((hMm - (sys.railH + bw.h)) / pitch) - 1;
+  const cnt = Math.max(0, rawCnt);
+
+  // ✅ 총 높이: 기존식 + 1cm, 그리고 음수 방지
+  const rawTotalH = ((cnt * 3.3) + sys.snap + sys.railH + bw.h) / 10 + 1;
+  const totalH = clamp0(rawTotalH);
+
+  // 무게 계산(음수 방지)
+  const widthM = wMm / 1000; // m
+  const wSlat   = clamp0(slat.weight * widthM * cnt);
+  const wRail   = clamp0(sys.railW  * widthM);
+  const wTube   = clamp0(sys.tubeW  * widthM);
+  const wBottom = clamp0(bw.w       * widthM);
+  const wTotal  = clamp0(wSlat + wRail + wTube + wBottom);
+
+  // 타공 개수 표시(음수 방지 개념 적용)
+  const holes = calcHoleCount(wMm, sys.size);
+
+  totalHeight.textContent = totalH.toFixed(2) + ' cm';
+  slatCount.textContent   = cnt + ' 개';
+  holeCount.textContent   = (typeof holes === 'number') ? (Math.max(0, holes) + ' 개') : holes;
+
+  weightSlat.textContent   = wSlat.toFixed(2) + ' kg';
+  weightRail.textContent   = wRail.toFixed(2) + ' kg';
+  weightTube.textContent   = wTube.toFixed(2) + ' kg';
+  weightBottom.textContent = wBottom.toFixed(2) + ' kg';
+  totalWeight.textContent  = wTotal.toFixed(2) + ' kg';
 }
 
-/* 관리자 테이블 렌더 */
-function renderAdminTables() {
-  let shtml = `<tr><th class="head-system">명칭(수정)</th><th class="head-system">슬랫 사이즈</th><th class="head-system">레일 높이</th><th class="head-system">레일 무게</th><th class="head-system">튜브 무게</th><th class="head-parts col-sep">2타공 무게</th><th class="head-parts">3타공 무게</th><th class="head-parts">4타공 무게</th><th class="head-parts">5타공 무게</th><th class="head-system">관리</th></tr>`;
-  CONFIG.systems.forEach((s) => {
-    shtml += `<tr>
-      <td><input class="edit-input" value="${escapeHtml(s.name)}"></td>
-      <td><div class="edit-cell">${getSizeDropdown(s.size)}<span class="unit-text">mm</span></div></td>
-      <td><div class="edit-cell"><input class="edit-input" value="${s.railH}"><span class="unit-text">mm</span></div></td>
-      <td><div class="edit-cell"><input class="edit-input" value="${s.railW}"><span class="unit-text">kg/m</span></div></td>
-      <td><div class="edit-cell"><input class="edit-input" value="${s.tubeW}"><span class="unit-text">kg/m</span></div></td>
-      <td class="col-sep"><div class="edit-cell"><input class="edit-input" value="${s.p2}"><span class="unit-text">g</span></div></td>
-      <td><div class="edit-cell"><input class="edit-input" value="${s.p3}"><span class="unit-text">g</span></div></td>
-      <td><div class="edit-cell"><input class="edit-input" value="${s.p4}"><span class="unit-text">g</span></div></td>
-      <td><div class="edit-cell"><input class="edit-input" value="${s.p5}"><span class="unit-text">g</span></div></td>
-      <td><button class="btn-del" type="button" onclick="this.closest('tr').remove()">-</button></td>
-    </tr>`;
-  });
-  document.getElementById('systemTable').innerHTML = shtml;
+function init(){
+  [25,35,50,63].forEach(s => slatSize.add(new Option(s+'mm', s)));
 
-  let lhtml = `<tr><th>슬랫 사이즈</th><th>슬랫종류명</th><th>단위무게</th><th>관리</th></tr>`;
-  CONFIG.slatTypes.forEach((t) => {
-    lhtml += `<tr>
-      <td><div class="edit-cell">${getSizeDropdown(t.size)}<span class="unit-text">mm</span></div></td>
-      <td><input class="edit-input" value="${escapeHtml(t.name)}"></td>
-      <td><div class="edit-cell"><input class="edit-input" value="${t.weight}"><span class="unit-text">kg/m</span></div></td>
-      <td><button class="btn-del" type="button" onclick="this.closest('tr').remove()">-</button></td>
-    </tr>`;
-  });
-  document.getElementById('slatTypeTable').innerHTML = lhtml;
-}
+  slatSize.onchange = () => {
+    system.innerHTML = '';
+    slatType.innerHTML = '';
 
-function getSizeDropdown(currentValue) {
-  let selectHtml = `<select class="edit-input">`;
-  [25, 35, 50, 63].forEach(s => {
-    selectHtml += `<option value="${s}" ${s == currentValue ? 'selected' : ''}>${s}</option>`;
-  });
-  selectHtml += `</select>`;
-  return selectHtml;
-}
+    CONFIG.systems
+      .filter(s => s.size == slatSize.value)
+      .forEach(s => system.add(new Option(s.name, s.name)));
 
-function addRow(type) {
-  if (type === 'system') {
-    const table = document.getElementById('systemTable');
-    const row = table.insertRow(-1);
-    row.innerHTML = `<td><input class="edit-input" value="새 시스템"></td>
-      <td><div class="edit-cell">${getSizeDropdown(50)}<span class="unit-text">mm</span></div></td>
-      <td><div class="edit-cell"><input class="edit-input" value="0"><span class="unit-text">mm</span></div></td>
-      <td><div class="edit-cell"><input class="edit-input" value="0"><span class="unit-text">kg/m</span></div></td>
-      <td><div class="edit-cell"><input class="edit-input" value="0"><span class="unit-text">kg/m</span></div></td>
-      <td class="col-sep"><div class="edit-cell"><input class="edit-input" value="0"><span class="unit-text">g</span></div></td>
-      <td><div class="edit-cell"><input class="edit-input" value="0"><span class="unit-text">g</span></div></td>
-      <td><div class="edit-cell"><input class="edit-input" value="0"><span class="unit-text">g</span></div></td>
-      <td><div class="edit-cell"><input class="edit-input" value="0"><span class="unit-text">g</span></div></td>
-      <td><button class="btn-del" type="button" onclick="this.closest('tr').remove()">-</button></td>`;
-  } else {
-    const table = document.getElementById('slatTypeTable');
-    const row = table.insertRow(-1);
-    row.innerHTML = `<td><div class="edit-cell">${getSizeDropdown(50)}<span class="unit-text">mm</span></div></td>
-      <td><input class="edit-input" value="새 슬랫"></td>
-      <td><div class="edit-cell"><input class="edit-input" value="0"><span class="unit-text">kg/m</span></div></td>
-      <td><button class="btn-del" type="button" onclick="this.closest('tr').remove()">-</button></td>`;
-  }
-}
+    CONFIG.slatTypes
+      .filter(s => s.size == slatSize.value)
+      .forEach(s => slatType.add(new Option(s.name, s.name)));
 
-/* 관리자 모달 */
-const ADMIN_PASSWORD = "admin";
+    calc();
+  };
 
-function openAdminModal() {
-  const modal = document.getElementById('adminModal');
-  const input = document.getElementById('adminPasswordInput');
-  const err = document.getElementById('adminModalError');
-  err.style.display = 'none';
-  input.value = '';
-  modal.style.display = 'flex';
-  setTimeout(() => input.focus(), 50);
-}
-
-function closeAdminModal() {
-  document.getElementById('adminModal').style.display = 'none';
-}
-
-function confirmAdminPassword() {
-  const input = document.getElementById('adminPasswordInput');
-  const err = document.getElementById('adminModalError');
-  if (input.value === ADMIN_PASSWORD) {
-    closeAdminModal();
-    document.getElementById('adminArea').style.display = 'block';
-    renderAdminTables();
-  } else {
-    err.style.display = 'block';
-    input.focus();
-    input.select();
-  }
-}
-
-function escapeHtml(str) {
-  return String(str)
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#039;");
-}
-
-window.onload = () => {
-  [25, 35, 50, 63].forEach(s => document.getElementById('slatSize').add(new Option(s + 'mm', s)));
-
-  document.getElementById('slatSize').onchange = updateOptions;
-  document.querySelectorAll('#width, #height, #slatSize, #system, #slatType').forEach(el => {
-    el.addEventListener('input', calculate);
-    el.addEventListener('change', calculate);
+  [width, height, system, slatType].forEach(el => {
+    el.addEventListener('input', calc);
+    el.addEventListener('change', calc);
   });
 
-  document.getElementById('adminBtn').addEventListener('click', openAdminModal);
-  document.getElementById('adminCancelBtn').addEventListener('click', closeAdminModal);
-  document.getElementById('adminConfirmBtn').addEventListener('click', confirmAdminPassword);
-
-  document.getElementById('adminPasswordInput').addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') confirmAdminPassword();
-    if (e.key === 'Escape') closeAdminModal();
-  });
-
-  document.getElementById('adminModal').addEventListener('click', (e) => {
-    if (e.target.id === 'adminModal') closeAdminModal();
-  });
-
-  updateOptions();
-};
+  slatSize.value = 25;
+  slatSize.onchange();
+}
+init();
 </script>
 </body>
 </html>
