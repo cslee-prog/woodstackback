@@ -6,134 +6,44 @@
 <title>우드 스택백 계산기</title>
 
 <style>
-  body{
-    margin:0;
-    font-family:'Malgun Gothic',sans-serif;
-    background:#fcfcfc;
-    color:#333;
-  }
-  .wrapper{
-    max-width:980px;
-    margin:0 auto;
-    padding:20px;
-    box-sizing:border-box;
-  }
-  h1{
-    font-size:22px;
-    border-bottom:2px solid #90a4ae;
-    padding-bottom:10px;
-    margin:0 0 16px 0;
-  }
+  body{margin:0;font-family:'Malgun Gothic',sans-serif;background:#fcfcfc;color:#333;}
+  .wrapper{max-width:980px;margin:0 auto;padding:20px;box-sizing:border-box;}
+  h1{font-size:22px;border-bottom:2px solid #90a4ae;padding-bottom:10px;margin:0 0 16px 0;}
 
-  /* 입력 */
-  .panel{
-    background:#fff;
-    border:1px solid #eee;
-    border-radius:10px;
-    padding:16px;
-    margin-bottom:18px;
-    box-shadow:0 1px 4px rgba(0,0,0,0.04);
-  }
-  .input-grid{
-    display:grid;
-    grid-template-columns:repeat(3,minmax(0,1fr));
-    gap:14px;
-  }
+  .panel{background:#fff;border:1px solid #eee;border-radius:10px;padding:16px;margin-bottom:18px;box-shadow:0 1px 4px rgba(0,0,0,0.04);}
+  .input-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;}
   .field{display:flex;flex-direction:column;gap:6px;min-width:0;}
   label{font-size:13px;font-weight:bold;color:#555;}
-  input,select{
-    padding:10px;
-    border:1px solid #ccc;
-    border-radius:8px;
-    font-size:14px;
-    box-sizing:border-box;
-    width:100%;
-    outline:none;
-    background:#fff;
-  }
-  input:focus,select:focus{
-    border-color:#90a4ae;
-    box-shadow:0 0 0 3px rgba(144,164,174,.15);
-  }
+  input,select{padding:10px;border:1px solid #ccc;border-radius:8px;font-size:14px;box-sizing:border-box;width:100%;outline:none;background:#fff;}
+  input:focus,select:focus{border-color:#90a4ae;box-shadow:0 0 0 3px rgba(144,164,174,.15);}
 
-  .hint-row{
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    gap:10px;
-    flex-wrap:wrap;
-    margin-top:10px;
-  }
-  .hint{
-    font-size:12px;
-    color:#777;
-  }
+  .hint-row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px;}
+  .hint{font-size:12px;color:#777;}
 
-  /* ✅ 전동 경고 */
   .motor-warning{
-    display:none;
-    background:#ff9800;
-    color:#fff;
-    padding:8px 14px;
-    border-radius:10px;
-    font-weight:800;
-    box-shadow:0 2px 10px rgba(0,0,0,0.12);
-    animation:blink 1.5s infinite;
-    font-size:13px;
+    display:none;background:#ff9800;color:#fff;padding:8px 14px;border-radius:10px;
+    font-weight:800;box-shadow:0 2px 10px rgba(0,0,0,0.12);animation:blink 1.5s infinite;font-size:13px;
   }
   @keyframes blink{0%{opacity:1}50%{opacity:.75}100%{opacity:1}}
 
-  /* 결과 */
-  .result-container{
-    display:grid;
-    grid-template-columns:1fr 1fr;
-    gap:30px;
-    background:#fff;
-    padding:20px;
-    border-radius:10px;
-    border:1px solid #eee;
-    box-shadow:0 1px 4px rgba(0,0,0,0.04);
-  }
+  .result-container{display:grid;grid-template-columns:1fr 1fr;gap:30px;background:#fff;padding:20px;border-radius:10px;border:1px solid #eee;box-shadow:0 1px 4px rgba(0,0,0,0.04);}
   .result-group{display:flex;flex-direction:column;gap:15px;}
   .result-row{display:flex;justify-content:space-between;align-items:center;gap:12px;min-width:0;}
   .result-label{font-weight:bold;width:110px;flex:0 0 auto;color:#444;}
 
   .result-box{
-    width:130px;
-    height:40px;
-    padding:8px 9px;
-    background:#f7f8fa;
-    border:1px solid #ddd;
-    border-radius:8px;
-    font-weight:700;
-    display:flex;
-    align-items:center;
-    justify-content:flex-end;
-    box-sizing:border-box;   /* ✅ 튀어나옴 방지 */
-    color:#2c3e50;
+    width:130px;height:40px;padding:8px 9px;background:#f7f8fa;border:1px solid #ddd;border-radius:8px;
+    font-weight:700;display:flex;align-items:center;justify-content:flex-end;box-sizing:border-box;color:#2c3e50;
   }
 
-  /* ✅ 총높이/총무게 강조 */
-  #totalHeight, #totalWeight{
-    background:#ffffff;
-    border:2px solid #2196F3;
-    box-shadow:0 2px 12px rgba(33,150,243,0.18);
-    font-size:16px;
-    font-weight:900;
+  #totalHeight,#totalWeight{
+    background:#ffffff;border:2px solid #2196F3;box-shadow:0 2px 12px rgba(33,150,243,0.18);
+    font-size:16px;font-weight:900;
   }
 
-  .weight-detail-box{
-    border:1px solid #eee;
-    padding:15px;
-    border-radius:10px;
-    background:#fafafa;
-    min-width:0;
-  }
+  .weight-detail-box{border:1px solid #eee;padding:15px;border-radius:10px;background:#fafafa;min-width:0;}
 
-  /* 반응형 */
-  @media(max-width:980px){
-    .input-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
-  }
+  @media(max-width:980px){.input-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
   @media(max-width:768px){
     .wrapper{padding:10px;}
     .input-grid{grid-template-columns:1fr;}
@@ -203,24 +113,39 @@
 <script>
 const CONFIG = {
   systems: [
-    { name:'25mm일반',     size:25, railH:34, railW:0.374, tubeW:0.063, snap:2,   p2:85,  p3:120, p4:155, p5:190 },
-    { name:'35mm일반',     size:35, railH:46, railW:0.374, tubeW:0.063, snap:2.5, p2:120, p3:170, p4:220, p5:270 },
+    { name:'25mm일반',       size:25, railH:34, railW:0.374, tubeW:0.063, snap:2,   p2:85,  p3:120, p4:155, p5:190 },
+    { name:'35mm일반',       size:35, railH:46, railW:0.374, tubeW:0.063, snap:2.5, p2:120, p3:170, p4:220, p5:270 },
 
-    /* ✅ 50mm: 3종류 이상 보이게 */
-    { name:'50mm일반(중)',   size:50, railH:60, railW:0.518, tubeW:0.066, snap:10, p2:160, p3:200, p4:240, p5:280 },
-    { name:'50mm신형상박스', size:50, railH:60, railW:0.616, tubeW:0.066, snap:10, p2:165, p3:210, p4:255, p5:300 },
-    { name:'CLS40(전동)',    size:50, railH:63, railW:0.717, tubeW:0.688, snap:10, p2:249, p3:436, p4:459, p5:646 },
+    { name:'50mm일반(중)',   size:50, railH:60, railW:0.518, tubeW:0.066, snap:10,  p2:160, p3:200, p4:240, p5:280 },
+    { name:'50mm신형상박스', size:50, railH:60, railW:0.616, tubeW:0.066, snap:10,  p2:165, p3:210, p4:255, p5:300 },
+    { name:'CLS40(전동)',    size:50, railH:63, railW:0.717, tubeW:0.688, snap:10,  p2:249, p3:436, p4:459, p5:646 },
 
-    { name:'63mm일반(대)',   size:63, railH:62, railW:0.668, tubeW:0.066, snap:10, p2:200, p3:240, p4:290, p5:340 },
-    { name:'CLS50(전동)',    size:63, railH:73, railW:0.877, tubeW:1.026, snap:10, p2:300, p3:530, p4:560, p5:780 }
+    { name:'63mm일반(대)',   size:63, railH:62, railW:0.668, tubeW:0.066, snap:10,  p2:200, p3:240, p4:290, p5:340 },
+    { name:'CLS50(전동)',    size:63, railH:73, railW:0.877, tubeW:1.026, snap:10,  p2:300, p3:530, p4:560, p5:780 }
   ],
 
+  /* ✅ 50mm 슬랫 종류 전체 복구 */
   slatTypes: [
-    { size:25, name:'오동', weight:0.018 },
-    { size:35, name:'플레인 오동', weight:0.038 },
-    { size:50, name:'뉴질랜드', weight:0.059 },
-    { size:50, name:'천연우드(소나무)', weight:0.074 },
-    { size:63, name:'마루파', weight:0.078 }
+    { size: 25, name: '오동', weight: 0.018 },
+
+    { size: 35, name: '플레인 오동', weight: 0.038 },
+
+    { size: 50, name: '뉴질랜드', weight: 0.059 },
+    { size: 50, name: '천연우드(소나무)', weight: 0.074 },
+    { size: 50, name: '엔틱 에코오동', weight: 0.047 },
+    { size: 50, name: '에코오동', weight: 0.045 },
+    { size: 50, name: '플레인 오동', weight: 0.057 },
+    { size: 50, name: '(대원) 오동 직각', weight: 0.041 },
+    { size: 50, name: '방염 오동', weight: 0.071 },
+    { size: 50, name: '방염 엔틱 오동', weight: 0.071 },
+    { size: 50, name: '마루파', weight: 0.057 },
+    { size: 50, name: '편백나무(히노끼)', weight: 0.048 },
+    { size: 50, name: '데코우드(RGB) 방염', weight: 0.11 },
+    { size: 50, name: '바스우드', weight: 0.066 },
+    { size: 50, name: '대나무', weight: 0.63 },
+
+    { size: 63, name: '고전우드', weight: 0.08 },
+    { size: 63, name: '마루파', weight: 0.078 }
   ],
 
   bottomWood: { 25:{h:15,w:0.2}, 35:{h:15,w:0.32}, 50:{h:15,w:0.68}, 63:{h:17,w:0.97} },
@@ -241,8 +166,7 @@ function calcHoleCount(widthMm, size) {
 
 function updateMotorWarning() {
   const name = system.value || '';
-  const isMotor = name.includes('전동');
-  motorWarning.style.display = isMotor ? 'block' : 'none';
+  motorWarning.style.display = name.includes('전동') ? 'block' : 'none';
 }
 
 function calc(){
@@ -250,24 +174,23 @@ function calc(){
   const hCm = Number(height.value);
   if(!wCm || !hCm) return;
 
+  const curSize = Number(slatSize.value);
+
   const sys = CONFIG.systems.find(s => s.name === system.value);
-  const slat = CONFIG.slatTypes.find(s => s.name === slatType.value);
+  const slat = CONFIG.slatTypes.find(s => s.size === curSize && s.name === slatType.value); // ✅ size까지 같이 매칭
   if(!sys || !slat) return;
 
-  const bw = CONFIG.bottomWood[sys.size];
-  const pitch = CONFIG.slatPitch[sys.size];
+  const bw = CONFIG.bottomWood[curSize];
+  const pitch = CONFIG.slatPitch[curSize];
 
   const wMm = wCm * 10;
   const hMm = hCm * 10;
 
-  // 슬랫 개수(음수 방지)
   const rawCnt = Math.round((hMm - (sys.railH + bw.h)) / pitch) - 1;
   const cnt = Math.max(0, rawCnt);
 
-  // ✅ 총 높이: +1cm, 음수 방지, 소수2자리
   const totalH = clamp0(((cnt * 3.3) + sys.snap + sys.railH + bw.h) / 10 + 1);
 
-  // 무게(kg): 폭(m)
   const widthM = wMm / 1000;
 
   const wSlat   = clamp0(slat.weight * widthM * cnt);
@@ -275,8 +198,7 @@ function calc(){
   const wTube   = clamp0(sys.tubeW  * widthM);
   const wBottom = clamp0(bw.w       * widthM);
 
-  // 타공 부속 무게(kg) : 시스템 p2/p3/p4/p5 는 g 기준
-  const holes = calcHoleCount(wMm, sys.size);
+  const holes = calcHoleCount(wMm, curSize);
   let wPartsKg = 0;
   if (typeof holes === 'number' && holes > 0) {
     const g = Number(sys['p' + holes] ?? 0);
@@ -302,21 +224,25 @@ function calc(){
 function init(){
   [25,35,50,63].forEach(s => slatSize.add(new Option(s+'mm', s)));
 
-  slatSize.addEventListener('change', () => {
+  function repopulate() {
+    const curSize = Number(slatSize.value);
+
     system.innerHTML = '';
     slatType.innerHTML = '';
 
     CONFIG.systems
-      .filter(s => s.size == slatSize.value)
+      .filter(s => s.size === curSize)
       .forEach(s => system.add(new Option(s.name, s.name)));
 
     CONFIG.slatTypes
-      .filter(s => s.size == slatSize.value)
+      .filter(s => s.size === curSize)
       .forEach(s => slatType.add(new Option(s.name, s.name)));
 
     updateMotorWarning();
     calc();
-  });
+  }
+
+  slatSize.addEventListener('change', repopulate);
 
   [width, height, system, slatType].forEach(el => {
     el.addEventListener('input', calc);
@@ -324,8 +250,7 @@ function init(){
   });
 
   slatSize.value = 25;
-  slatSize.dispatchEvent(new Event('change'));
-  updateMotorWarning();
+  repopulate();
 }
 init();
 </script>
