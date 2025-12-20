@@ -142,12 +142,18 @@
 
 <script>
 const CONFIG = {
-  systems:[
-    {name:'25mm일반',   size:25, railH:34, railW:0.374, tubeW:0.063, snap:2},
-    {name:'35mm일반',   size:35, railH:46, railW:0.374, tubeW:0.063, snap:2.5},
-    {name:'50mm일반(중)', size:50, railH:60, railW:0.518, tubeW:0.066, snap:10},
-    {name:'63mm일반(대)', size:63, railH:62, railW:0.668, tubeW:0.066, snap:10}
-  ],
+systems: [
+  { name:'25mm일반', size:25, railH:34, railW:0.374, tubeW:0.063, snap:2 },
+
+  { name:'35mm일반', size:35, railH:46, railW:0.374, tubeW:0.063, snap:2.5 },
+
+  /* ✅ 50mm 시스템 3종 */
+  { name:'50mm일반(중)',     size:50, railH:60, railW:0.518, tubeW:0.066, snap:10 },
+  { name:'50mm신형상박스',   size:50, railH:60, railW:0.616, tubeW:0.066, snap:10 },
+  { name:'CLS40(전동)',      size:50, railH:63, railW:0.717, tubeW:0.688, snap:10 },
+
+  { name:'63mm일반(대)',     size:63, railH:62, railW:0.668, tubeW:0.066, snap:10 }
+]
   slatTypes:[
     {size:25, name:'오동', weight:0.018},
     {size:35, name:'플레인 오동', weight:0.038},
@@ -245,3 +251,4 @@ init();
 </script>
 </body>
 </html>
+
